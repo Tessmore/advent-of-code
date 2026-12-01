@@ -60,6 +60,10 @@ class CustomCounter(collections.abc.MutableMapping):
     def most_common(self, n):
         return self._counter.most_common(n)
 
+    # Custom implementation for part 2
+    def least_common(self, n):
+        return self._counter.most_common()[:-n-1:-1]
+
     def subtract(self, values):
         if isinstance(values, collections.abc.Mapping):
             values = {self._mutator(k): v for k, v in values.items()}
@@ -85,6 +89,13 @@ while True:
 
 
 ctr = CustomCounter(words, mutator=mutator)
-common = ctr.most_common(3)
 
-print(common[0][0] * common[1][0] * common[2][0])
+# Part 1
+
+# common = ctr.most_common(3)
+# print(common[0][0] * common[1][0] * common[2][0])
+
+# Part 2
+
+least = ctr.least_common(3)
+print(least[0][0] * least[1][0] * least[2][0])
