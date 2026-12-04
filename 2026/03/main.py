@@ -7,27 +7,29 @@ class Point:
     x: int
     y: int
 
-
 @dataclass(frozen=True)
-class Square:
-    top_left: Point
-    size: int
+class RotatedSquare:
+    """A tilted square: `top` is the highest corner, (dx, dy) is the step from `top` to `right`."""
+    top: Point
+    dx: int
+    dy: int
 
     @property
-    def top_right(self) -> Point:
-        return Point(self.top_left.x + self.size, self.top_left.y)
+    def right(self) -> Point:
+        return Point(self.top.x + self.dx, self.top.y + self.dy)
 
     @property
-    def bottom_left(self) -> Point:
-        return Point(self.top_left.x, self.top_left.y + self.size)
+    def left(self) -> Point:
+        # the same step turned a quarter: (dx, dy) -> (-dy, dx)
+        return Point(self.top.x - self.dy, self.top.y + self.dx)
 
     @property
-    def bottom_right(self) -> Point:
-        return Point(self.top_left.x + self.size, self.top_left.y + self.size)
+    def bottom(self) -> Point:
+        return Point(self.top.x + self.dx - self.dy, self.top.y + self.dy + self.dx)
 
     @property
     def corners(self) -> tuple[Point, Point, Point, Point]:
-        return (self.top_left, self.top_right, self.bottom_left, self.bottom_right)
+        return (self.top, self.right, self.left, self.bottom)
 
 
 class Grid:
@@ -42,23 +44,27 @@ class Grid:
                     self.points.add(point)
                     self.rows[y].append(point)
 
-    def squares(self) -> list[Square]:
+    def rotated_squares(self) -> list[RotatedSquare]:
         result = []
 
-        for top_left in self.points:
-            for top_right in self.rows[top_left.y]:
-                size = top_right.x - top_left.x
-                if size <= 0:
-                    continue  # only look to the right, and skip the point itself
+        for top in self.points:
+            for right in self.points:
+                dx = right.x - top.x
+                dy = right.y - top.y
 
-                candidate = Square(top_left, size)
+                if dx <= 0 or dy < 0:
+                    continue
 
-                if candidate.bottom_left in self.points and candidate.bottom_right in self.points:
+                candidate = RotatedSquare(top, dx, dy)
+
+                if candidate.left in self.points and candidate.bottom in self.points:
                     result.append(candidate)
+
         return result
 
-text = sys.stdin.read()
 
-# Part 1: Find total number of squares
+text = sys.stdin.read().removeprefix("﻿")
+
+# Part 2: Find total number of rotated squares
 g = Grid(text)
-print(len(g.squares()))
+print(len(g.rotated_squares()))
